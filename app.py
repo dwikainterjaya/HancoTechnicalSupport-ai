@@ -13,14 +13,17 @@ st.sidebar.header("🔑 Login Sistem")
 username_input = st.sidebar.text_input("Username:")
 password_input = st.sidebar.text_input("Password:", type="password")
 
-# Fungsi Ekstraksi PDF
+# Fungsi Ekstraksi PDF (dengan pembersihan spasi berlebih untuk hemat kuota token)
 @st.cache_resource
 def ekstrak_teks_pdf(nama_file):
     try:
         reader = pypdf.PdfReader(nama_file)
         teks_lengkap = ""
         for page in reader.pages:
-            teks_lengkap += page.extract_text() + "\n"
+            teks_halaman = page.extract_text() or ""
+            # Merapikan baris kosong berlebih agar token lebih hemat
+            baris_bersih = [line.strip() for line in teks_halaman.splitlines() if line.strip()]
+            teks_lengkap += "\n".join(baris_bersih) + "\n"
         return teks_lengkap
     except Exception as e:
         st.error(f"Gagal membaca file PDF {nama_file}: {e}")
@@ -33,7 +36,7 @@ if username_input == USERNAME_BENAR and password_input == PASSWORD_BENAR:
     st.title("🤖 Hanco Inverter AI Technical Support")
     st.write("Asisten teknisi cerdas multi-model yang selalu siap membantu dalam Instalasi, Konfigurasi Parameter dan Troubleshooting.")
 
-    # FITUR BARU: PILIHAN MODEL INVERTER
+    # PILIHAN MODEL INVERTER
     tipe_inverter = st.selectbox(
         "Pilih Model Inverter Hanco yang ingin Anda tanyakan:",
         ("Hanco Seri S18", "Hanco Seri M3")
@@ -61,7 +64,6 @@ if username_input == USERNAME_BENAR and password_input == PASSWORD_BENAR:
                         api_key_rahasia = st.secrets["GEMINI_API_KEY"]
                         client = genai.Client(api_key=api_key_rahasia)
                         
-                        # Instruksi agar AI akurat sesuai manual namun bisa menjelaskan detail teknis
                         prompt_sistem = (
                             f"Anda adalah Senior Technical Support Engineer spesialis Inverter industri merek Hanco (khususnya {tipe_inverter}). "
                             f"Tugas Anda membantu teknisi dengan jawaban yang akurat dan mendalam.\n\n"
@@ -73,14 +75,38 @@ if username_input == USERNAME_BENAR and password_input == PASSWORD_BENAR:
                             f"Pertanyaan Pengguna: {pertanyaan}"
                         )
                         
-                        response = client.models.generate_content(
-                            model="gemini-3.6-flash",
-                            contents=prompt_sistem
-                        )
+                        # Daftar model aktif Free Tier: otomatis pindah ke model berikutnya jika kuota habis (429)
+                        daftar_model = [
+                            "gemini-3.8-flash",
+                            "gemini-3.6-flash",
+                            "gemini-3.5-flash-lite",
+                            "gemini-4-hydrogen"
+                        ]
                         
-                        st.subheader(f"Hasil Analisis AI untuk {tipe_inverter}:")
-                        st.success("Jawaban ditemukan!")
-                        st.markdown(response.text)
+                        response = None
+                        model_terpakai = ""
+                        
+                        for nama_model in daftar_model:
+                            try:
+                                response = client.models.generate_content(
+                                    model=nama_model,
+                                    contents=prompt_sistem
+                                )
+                                model_terpakai = nama_model
+                                break
+                            except Exception as err:
+                                pesan_err = str(err)
+                                if "429" in pesan_err or "RESOURCE_EXHAUSTED" in pesan_err or "404" in pesan_err:
+                                    continue
+                                else:
+                                    raise err
+                        
+                        if response:
+                            st.subheader(f"Hasil Analisis AI untuk {tipe_inverter}:")
+                            st.success(f"Jawaban ditemukan! (Menggunakan mesin: {model_terpakai})")
+                            st.markdown(response.text)
+                        else:
+                            st.error("Semua kuota gratis harian model Gemini sedang penuh. Silakan coba lagi setelah reset harian atau aktifkan billing di Google AI Studio.")
                         
                     except Exception as e:
                         st.error(f"Terjadi kesalahan sistem: {e}")
