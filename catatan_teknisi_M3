@@ -1,0 +1,66 @@
+Pada parameter F0.25 (Motor control mode) di manual Hanco M3 (halaman 12), terdapat 5 pilihan mode kontrol (0 hingga 4). Setiap mode dirancang untuk karakteristik beban dan tingkat presisi yang berbeda.
+Berikut adalah rincian kelebihan dan kekurangan masing-masing pilihan pada parameter F0.25:
+
+1. 0: VF Control (Kontrol V/F Standar — Default Pabrik)
+
+Mode paling dasar yang menjaga rasio perbandingan antara Tegangan (V) dan Frekuensi (Hz) tetap konstan tanpa melakukan kalkulasi arus magnetisasi motor secara kompleks.
+• Kelebihan:
+	• Sangat mudah disetel (Plug & Play): Tidak wajib melakukan auto-tuning (F4.16) dan tidak sensitif terhadap perbedaan data nameplate motor.
+	• Stabil untuk banyak motor paralel: Satu inverter dapat menggerakkan lebih dari satu motor secara bersamaan.
+	• Cocok untuk beban ringan/variabel: Sangat ideal untuk pompa air, kipas angin (fan), dan blower.
+• Kekurangan:
+	• Torsi awal (starting torque) rendah: Pada frekuensi sangat rendah (< 5 Hz), torsinya lemah kecuali dinaikkan secara manual lewat torque boost (F0.14).
+	• Akurasi kecepatan kurang presisi: Putaran motor akan sedikit melambat (slip) ketika beban bertambah berat.
+
+2. 1: Advanced VF Control (Kontrol V/F Lanjutan)
+
+Pengembangan dari mode V/F standar yang dilengkapi kompensasi otomatis terhadap tegangan stator dan slip frekuensi rendah (pada manual hal. 22 disebutkan mode ini mendukung low frequency slip compensation F4.15).
+• Kelebihan:
+	• Torsi bawah lebih baik daripada mode 0: Mampu mengkompensasi penurunan tegangan pada kecepatan rendah secara otomatis tanpa perlu menyetel torque boost terlalu tinggi.
+	• Kecepatan lebih stabil saat terbebani: Memperbaiki penurunan putaran (slip) saat beban berubah-ubah dibanding V/F biasa.
+• Kekurangan:
+	• Tetap memiliki batas torsi bawah: Tidak sekuat dan secepat respons mode vektor murni (2 atau 3) saat menghadapi beban kejut dari posisi diam (0 Hz).
+	• Kurang cocok untuk multi-motor: Sebaiknya hanya digunakan untuk menggerakkan 1 unit motor saja.
+
+3. 2: Simple Vector Control (Kontrol Vektor Sederhana / Open-Loop Vector)
+
+Mode kontrol vektor tanpa sensor kecepatan (sensorless) yang memisahkan pengaturan arus penguat medan magnet (flux) dan arus penghasil torsi secara matematis.
+• Kelebihan:
+	• Torsi awal sangat kuat: Mampu menghasilkan torsi tinggi sejak frekuensi sangat rendah (mencapai 150% torsi nominal pada 3.0 Hz sesuai spesifikasi hal. 2).
+	• Respons dinamis cepat: Cepat menahan putaran agar tidak turun drastis saat beban tiba-tiba bertambah.
+	• Tidak terlalu rumit disetel: Lebih toleran dibanding Advanced Vector Control (3).
+• Kekurangan:
+	• Wajib mengisi data nameplate motor & Auto-Tuning: Memerlukan akurasi parameter grup F4 (F4.00–F4.20) dan proses self-learning (F4.16). Jika data salah, motor justru bisa bergetar atau overcurrent.
+	• Hanya untuk 1 motor: Tidak boleh dipakai untuk menggerakkan 2 motor atau lebih secara paralel.
+
+4. 3: Advanced Vector Control (Kontrol Vektor Lanjutan)
+
+Mode kontrol vektor performa tertinggi untuk pengendalian kecepatan dan torsi yang sangat presisi (mengaktifkan parameter pengaturan speed loop F4.21–F4.28).
+• Kelebihan:
+	• Presisi kecepatan & torsi maksimal: Fluktuasi kecepatan sangat kecil dan respons torsi sangat cepat (≤ 50 ms).
+	• Sangat tangguh di kecepatan sangat rendah: Mampu mempertahankan torsi penuh bahkan mendekati putaran 0 Hz, ideal untuk crane/hoist, extruder, crusher, atau conveyor beban berat.
+• Kekurangan:
+	• Penyetelan paling rumit & sensitif: Sangat bergantung pada keakuratan parameter resistansi/induktansi motor (F4.04, F4.18–F4.20) dan sering kali membutuhkan penyesuaian manual pada gain PID kecepatan (F4.21–F4.25) agar motor tidak berosilasi (hunting/bergetar).
+	• Rentan trip jika parameter meleset: Jika karakteristik motor berubah akibat suhu panas berlebih, proteksi arus bisa lebih mudah terpicu dibanding mode V/F.
+
+5. 4: Torque Control (Kontrol Torsi Murni)
+
+Mode khusus di mana inverter tidak lagi berfokus mengunci frekuensi/kecepatan putaran, melainkan mengunci besar gaya puntir (torsi) yang diberikan ke beban (diatur melalui F4.31 & F4.32).
+• Kelebihan:
+	• Menjaga ketegangan (tension) tetap konstan: Sangat ideal untuk mesin penggulung (winder/unwinder), penarik kawat/benang, atau mesin press yang membutuhkan tekanan konstan tanpa memedulikan perubahan diameter gulungan.
+• Kekurangan:
+	• Kecepatan putaran tidak terkendali jika beban hilang (Runaway): Jika beban tiba-tiba terlepas atau putus, motor akan langsung melesat naik ke kecepatan batas maksimum (F4.33/F4.34) karena berusaha terus mencari beban untuk mencapai target torsi.
+	• Tidak cocok untuk aplikasi umum: Jangan digunakan untuk pompa, kipas, atau conveyor standar.
+
+Tabel Ringkasan Pemilihan F0.25
+
+
+Nilai F0.25	Nama Mode	Torsi Awal	Kemudahan Setting	Aplikasi Paling Tepat
+0	VF Control	Rendah–Sedang	Sangat Mudah	Pompa, kipas (blower), beban ringan, atau multi-motor
+1	Advanced VF	Sedang	Mudah	Conveyor ringan, mixer encer, mesin umum
+2	Simple Vector	Tinggi	Sedang (Wajib Auto-Tune)	Mesin beban berat saat start, conveyor penuh, kompresor
+3	Advanced Vector	Sangat Tinggi	Sulit (Sensitif parameter)	Hoist/lifting, extruder, mesin butuh akurasi tinggi
+4	Torque Control	Konstan	Khusus	Mesin gulung (winder), pengatur tension
+
+(Untuk kasus motor 2.2 kW Anda yang sebelumnya kurang kuat berputar pada setting default 0, pilihan terbaik untuk dicoba setelah melakukan auto-tuning F4.16 adalah 2 (Simple Vector Control)).
+Apakah Anda ingin mencoba menyetel mode 2 (Simple Vector Control) untuk mesin Anda, dan butuh panduan urutan langkah pengujiannya agar aman dari overcurrent?
