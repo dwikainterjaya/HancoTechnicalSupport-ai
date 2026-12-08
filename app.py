@@ -28,7 +28,7 @@ file_manual_terpilih = "M3 user manual.pdf" if seri_inverter == "Hanco Seri M3" 
 # 3. Fungsi Ekstraksi Multi-Dokumen (PDF Manual + Catatan Teknisi)
 @st.cache_resource
 def muat_basis_pengetahuan(nama_pdf):
-    daftar_file = [nama_pdf, "catatan_teknisi.txt"]
+    daftar_file = [nama_pdf, "catatan_teknisi_M3.txt"]
     teks_gabungan = ""
     
     for nama_file in daftar_file:
