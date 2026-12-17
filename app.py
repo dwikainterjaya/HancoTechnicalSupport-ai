@@ -1,6 +1,7 @@
 import streamlit as st
 from google import genai
 import pypdf
+import os
 
 # 1. Konfigurasi Halaman Web
 st.set_page_config(page_title="Hanco Inverter Support", page_icon="🤖")
@@ -21,13 +22,23 @@ def ekstrak_teks_pdf(nama_file):
         teks_lengkap = ""
         for page in reader.pages:
             teks_halaman = page.extract_text() or ""
-            # Merapikan baris kosong berlebih agar token lebih hemat
             baris_bersih = [line.strip() for line in teks_halaman.splitlines() if line.strip()]
             teks_lengkap += "\n".join(baris_bersih) + "\n"
         return teks_lengkap
     except Exception as e:
         st.error(f"Gagal membaca file PDF {nama_file}: {e}")
         return None
+
+# Fungsi Membaca File Catatan Teknisi
+@st.cache_resource
+def baca_catatan_teknisi(nama_file):
+    if os.path.exists(nama_file):
+        try:
+            with open(nama_file, "r", encoding="utf-8") as f:
+                return f.read().strip()
+        except Exception as e:
+            st.warning(f"Catatan teknisi {nama_file} gagal dibaca: {e}")
+    return ""
 
 # 3. Validasi Login
 if username_input == USERNAME_BENAR and password_input == PASSWORD_BENAR:
@@ -42,14 +53,17 @@ if username_input == USERNAME_BENAR and password_input == PASSWORD_BENAR:
         ("Hanco Seri S18", "Hanco Seri M3")
     )
 
-    # Menentukan file PDF berdasarkan pilihan user
+    # Menentukan file PDF dan file catatan teknisi berdasarkan pilihan user
     if tipe_inverter == "Hanco Seri S18":
         nama_file_pdf = "S18 user manual.pdf"
+        nama_file_catatan = "catatan_teknisi_S18"
     else:
         nama_file_pdf = "M3 user manual.pdf"
+        nama_file_catatan = "catatan_teknisi_M3"
 
-    # Proses ekstraksi teks dari PDF yang dipilih
+    # Proses ekstraksi teks dari PDF dan Catatan Teknisi yang dipilih
     referensi_manual = ekstrak_teks_pdf(nama_file_pdf)
+    referensi_catatan = baca_catatan_teknisi(nama_file_catatan)
 
     # Form Pertanyaan
     pertanyaan = st.text_input(f"Ketik pertanyaan Anda tentang {tipe_inverter} di sini:")
@@ -59,7 +73,7 @@ if username_input == USERNAME_BENAR and password_input == PASSWORD_BENAR:
             st.warning("Silakan ketik pertanyaan Anda terlebih dahulu!")
         else:
             if referensi_manual:
-                with st.spinner(f"AI sedang menganalisis manual book {tipe_inverter}..."):
+                with st.spinner(f"AI sedang menganalisis manual book & catatan lapangan {tipe_inverter}..."):
                     try:
                         api_key_rahasia = st.secrets["GEMINI_API_KEY"]
                         client = genai.Client(api_key=api_key_rahasia)
@@ -68,10 +82,12 @@ if username_input == USERNAME_BENAR and password_input == PASSWORD_BENAR:
                             f"Anda adalah Senior Technical Support Engineer spesialis Inverter industri merek Hanco (khususnya {tipe_inverter}). "
                             f"Tugas Anda membantu teknisi dengan jawaban yang akurat dan mendalam.\n\n"
                             f"Aturan menjawab:\n"
-                            f"1. Untuk kode parameter, rentang nilai (setting range), kode error (fault), dan wiring, WAJIB merujuk 100% pada dokumen manual book {tipe_inverter} yang diberikan di bawah ini. Jangan mengarang kode parameter.\n"
-                            f"2. Jika pengguna bertanya tentang konsep, cara kerja, kelebihan/kekurangan, atau rekomendasi aplikasi lapangan (seperti pompa, conveyor, fan) yang tidak dijelaskan rinci di buku manual, gunakan pengetahuan teknis VFD/otomasi industri Anda untuk menjelaskannya secara detail.\n"
-                            f"3. Pisahkan secara jelas mana informasi yang tertulis di manual dan mana yang merupakan penjelasan teknis tambahan.\n\n"
-                            f"Dokumen Manual Book {tipe_inverter}:\n{referensi_manual}\n\n"
+                            f"1. Untuk kode parameter, rentang nilai (setting range), kode error (fault), dan wiring, WAJIB merujuk 100% pada dokumen manual book dan catatan teknisi lapangan {tipe_inverter} yang diberikan di bawah ini. Jangan mengarang kode parameter.\n"
+                            f"2. Prioritaskan solusi praktis atau kasus khusus yang tertulis di 'Catatan Teknisi Lapangan' jika relevan dengan pertanyaan.\n"
+                            f"3. Jika pengguna bertanya tentang konsep, cara kerja, kelebihan/kekurangan, atau rekomendasi aplikasi lapangan yang tidak dijelaskan rinci di buku manual, gunakan pengetahuan teknis VFD/otomasi industri Anda untuk menjelaskannya secara detail.\n"
+                            f"4. Pisahkan secara jelas mana informasi yang tertulis di manual/catatan lapangan dan mana yang merupakan penjelasan teknis tambahan.\n\n"
+                            f"--- DOKUMEN MANUAL BOOK {tipe_inverter} ---\n{referensi_manual}\n\n"
+                            f"--- CATATAN TEKNISI LAPANGAN {tipe_inverter} ---\n{referensi_catatan}\n\n"
                             f"Pertanyaan Pengguna: {pertanyaan}"
                         )
                         
