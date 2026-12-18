@@ -16,8 +16,6 @@ Maksud: Menggunakan dua sakelar tipe latching/Self Holding (sakelar yang mengunc
 o	Selektor 1 (FWD) dihubungkan ke terminal X1. Jika selektor 1 DITUTUP, motor langsung berputar maju. Jika DIBUKA, motor berhenti.
 o	Selektor 2 (REV) dihubungkan ke terminal X2. Jika selektor 2 DITUTUP, motor berputar mundur. Jika DIBUKA, motor berhenti.
 
-
-
 2. Nilai 1: 2-wire control mode 2 (Mode Kontrol 2-Kawat 2)
 Maksud: Menggunakan satu sakelar untuk perintah Jalan/Berhenti (Run/Stop), dan satu sakelar lainnya khusus untuk menentukan Arah (Direction FWD/REV). Kedua sakelar menggunakan tipe latching/Self Holding
 •	Contoh:
@@ -32,6 +30,7 @@ o	Push Button NC dihubungkan ke terminal X3 sebagai tombol STOP utama.
 o	Menekan sesaat Push Button NO di X1 akan membuat motor berputar FWD secara terus-menerus (mengunci otomatis/X3 masih dapat Trigger COM).
 o	Menekan sesaat Push Button NO di X2 akan membuat motor berputar REVERSE secara terus-menerus.
 o	Motor hanya akan berhenti jika Push Button STOP (NC) di X3 ditekan.
+
 4. Nilai 3: 3-wire control mode 2 (Mode Kontrol 3-Kawat 2)
 •	Maksud: Mirip dengan mode 3-kawat pertama, namun kontrol arahnya menggunakan kombinasi Push Button START (NO), Push Button STOP (NC), dan satu selektor Direction/Arah tipe mengunci (latching/Self Holding).
 •	Contoh:
@@ -50,6 +49,7 @@ o	Contoh : Nilai bawaan 0000 berarti Baud rate 9600 BPS dan No parity (tanpa cek
 Tampilan Display jadi RPM
  Untuk merubah tampilan display pada Hanco M3, masuk pada parameter
 •	F8.00 (Operation monitoring parameter project selection) : Set ke 5 untuk tampilan RPM (nilai yg ditampilkan sesuai pada monitoring/parameter D 0-26)
+
 Parameter Proteksi Arus & Beban Lebih (Grup F5)
 Bagian ini menyesuaikan batas keamanan inverter 2.2 kW (9.6 A) ke kapasitas motor 0.75 Kw (3.7 A) :
 •	F5.00 = 0001 (Protection settings — memastikan digit satuan bernilai 1 agar proteksi motor overload aktif)
@@ -60,7 +60,7 @@ Bagian ini menyesuaikan batas keamanan inverter 2.2 kW (9.6 A) ke kapasitas moto
 •	F5.17 = 111 (Wave-by-wave current limit — mengaktifkan pembatas arus siklus demi siklus pada saat akselerasi, deselerasi, dan kecepatan konstan)
 •	F0.13 = 0 (V/F curve setting — kurva linear standar)
 •	F0.14 = 3.0 (Torque boost — isi antara 2.0% hingga 4.0% untuk menjaga torsi awal putaran bawah tetap bertenaga tanpa membuat motor cepat panas)
-________________________________________
+
 Parameter F0.25 (Motor control mode) di manual Hanco M3 (halaman 12), terdapat 5 pilihan mode kontrol (0 hingga 4). Setiap mode dirancang untuk karakteristik beban dan tingkat presisi yang berbeda.
 Berikut adalah rincian kelebihan dan kekurangan masing-masing pilihan pada parameter F0.25:
 1. 0: VF Control (Kontrol V/F Standar — Default Pabrik)
