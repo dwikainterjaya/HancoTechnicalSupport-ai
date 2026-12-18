@@ -1,6 +1,68 @@
-Pada parameter F0.25 (Motor control mode) di manual Hanco M3 (halaman 12), terdapat 5 pilihan mode kontrol (0 hingga 4). Setiap mode dirancang untuk karakteristik beban dan tingkat presisi yang berbeda.
-Berikut adalah rincian kelebihan dan kekurangan masing-masing pilihan pada parameter F0.25:
+Kontrol melalui Terminal Eksternal
+Gunakan pengaturan ini jika ingin mengontrol jalannya motor (Run/Stop) menggunakan sakelar kabel fisik dan mengatur frekuensi menggunakan sinyal analog (seperti PLC atau potensiometer eksternal).
+•	F0.02 (Pemilihan Sumber Perintah Jalan) : Set ke 1 (Terminal run command channel).
+•	F0.03 (Pemilihan Sumber Pengaturan Frekuensi) : Set ke 3 (AI analog setting 0~10V/0-20mA) jika menggunakan input analog.
+•	F2.13 (Fungsi Terminal X1) : Pastikan di-set ke 3 (Forward rotation / FWD) untuk perintah putar maju.
+•	F2.14 (Fungsi Terminal X2) : Pastikan di-set ke 4 (Reverse control / REV) untuk perintah putar balik.
+Note : Sinyal trigger START Momentary dari X1 dan X2
 
+Menentukan Kontrol FWD/REV motor
+Parameter F2.18 menentukan bagaimana kombinasi sakelar/tombol eksternal yang dihubungkan ke terminal kontrol digunakan untuk memerintahkan motor berputar maju (Forward), berputar mundur (Reverse), atau berhenti (Stop).
+Berdasarkan manual, terdapat 5 pilihan konfigurasi (nilai 0 hingga 4). Berikut adalah maksud dan contoh penggunaan dari masing-masing mode tersebut:
+
+1. Nilai 0: 2-wire control mode 1 (Mode Kontrol 2-Kawat 1)
+Maksud: Menggunakan dua sakelar tipe latching/Self Holding (sakelar yang mengunci posisinya saat ditekan, seperti sakelar lampu toggle atau Selektor On/Off Panel) untuk menentukan arah jalan motor.
+•	Contoh:
+o	Selektor 1 (FWD) dihubungkan ke terminal X1. Jika selektor 1 DITUTUP, motor langsung berputar maju. Jika DIBUKA, motor berhenti.
+o	Selektor 2 (REV) dihubungkan ke terminal X2. Jika selektor 2 DITUTUP, motor berputar mundur. Jika DIBUKA, motor berhenti.
+
+
+
+2. Nilai 1: 2-wire control mode 2 (Mode Kontrol 2-Kawat 2)
+Maksud: Menggunakan satu sakelar untuk perintah Jalan/Berhenti (Run/Stop), dan satu sakelar lainnya khusus untuk menentukan Arah (Direction FWD/REV). Kedua sakelar menggunakan tipe latching/Self Holding
+•	Contoh:
+o	Selektor 1 (Run) dihubungkan ke X1. Ketika sakelar ini DITUTUP, motor START, dan ketika DIBUKA, motor STOP.
+o	Selektor 2 (Dir) dihubungkan ke X2. Ketika selektor ini DIBUKA, motor Run FWD. Ketika selektor ini DITUTUP, motor Run REV.
+
+•	Maksud: Menggunakan satu selektor untuk perintah START/STOP, dan satu selektor lainnya khusus untuk menentukan Arah (Direction FWD/REV). Kedua sakelar menggunakan tipe latching/Self Holding.
+3. Nilai 2: 3-wire control mode 1 (Mode Kontrol 3-Kawat 1)
+•	Maksud: Menggunakan tombol tekan tipe pulse/momentary (tombol yang kembali ke posisi semula setelah dilepas, seperti tombol bel rumah, Tombol Push Button) agar kendali lebih aman. Menggunakan 3 terminal: Push Button STOP (Normally Closed/NC), Push Button FWD (Normally Open/NO), dan Push Button REV (Normally Open/NO).
+•	Contoh:
+o	Push Button NC dihubungkan ke terminal X3 sebagai tombol STOP utama.
+o	Menekan sesaat Push Button NO di X1 akan membuat motor berputar FWD secara terus-menerus (mengunci otomatis/X3 masih dapat Trigger COM).
+o	Menekan sesaat Push Button NO di X2 akan membuat motor berputar REVERSE secara terus-menerus.
+o	Motor hanya akan berhenti jika Push Button STOP (NC) di X3 ditekan.
+4. Nilai 3: 3-wire control mode 2 (Mode Kontrol 3-Kawat 2)
+•	Maksud: Mirip dengan mode 3-kawat pertama, namun kontrol arahnya menggunakan kombinasi Push Button START (NO), Push Button STOP (NC), dan satu selektor Direction/Arah tipe mengunci (latching/Self Holding).
+•	Contoh:
+o	Terminal X3 dipasang Push Button NC untuk STOP.
+o	Menekan sesaat Push Button START (NO) di X1 akan membuat motor Running.
+o	Arah putarannya ditentukan oleh posisi selektor di X2: Jika selektor X2 terbuka maka motor Run FWD, jika selektor X2 tertutup maka motor Run REV.
+
+Kontrol melalui Komunikasi RS485 (Modbus RTU)
+Gunakan pengaturan ini jika ingin mengontrol inverter sepenuhnya menggunakan perintah data serial dari PLC, HMI, atau Komputer.
+•	F0.02 (Pemilihan Sumber Perintah Jalan) : Set ke 2 (Communication operation command channel).
+•	F0.03 (Pemilihan Sumber Pengaturan Frekuensi) : Set ke 6 (Communication setting).
+•	F6.00 (Alamat Inverter) : Tentukan alamat ID inverter unik Anda (pilihan rentang 1–247, bawaan pabrik adalah 1).
+•	F6.01 (Konfigurasi MODBUS) : Sesuaikan nilai baud rate dan format data agar cocok dengan perangkat master Anda.
+o	Contoh : Nilai bawaan 0000 berarti Baud rate 9600 BPS dan No parity (tanpa cek paritas).
+
+Tampilan Display jadi RPM
+ Untuk merubah tampilan display pada Hanco M3, masuk pada parameter
+•	F8.00 (Operation monitoring parameter project selection) : Set ke 5 untuk tampilan RPM (nilai yg ditampilkan sesuai pada monitoring/parameter D 0-26)
+Parameter Proteksi Arus & Beban Lebih (Grup F5)
+Bagian ini menyesuaikan batas keamanan inverter 2.2 kW (9.6 A) ke kapasitas motor 0.75 Kw (3.7 A) :
+•	F5.00 = 0001 (Protection settings — memastikan digit satuan bernilai 1 agar proteksi motor overload aktif)
+•	F5.01 = 39 (Motor overload protection factor — hasil dari 3.7 A / 9.6 A × 100%, melindungi motor dari panas berlebih)
+•	F5.05 = 10 (Accelerating current limit coefficient — menahan lonjakan arus saat start/akselerasi)
+•	F5.06 = 2 (Constant speed current limit coefficient — aktifkan dari bawaan 0 agar arus tetap dibatasi saat motor sudah jalan konstan)
+•	F5.07 = 69 (Current limit level — menurunkan batas overcurrent dari 17.28 A menjadi ~6.6 A, setara 180% dari arus motor 3.7 A)
+•	F5.17 = 111 (Wave-by-wave current limit — mengaktifkan pembatas arus siklus demi siklus pada saat akselerasi, deselerasi, dan kecepatan konstan)
+•	F0.13 = 0 (V/F curve setting — kurva linear standar)
+•	F0.14 = 3.0 (Torque boost — isi antara 2.0% hingga 4.0% untuk menjaga torsi awal putaran bawah tetap bertenaga tanpa membuat motor cepat panas)
+________________________________________
+Parameter F0.25 (Motor control mode) di manual Hanco M3 (halaman 12), terdapat 5 pilihan mode kontrol (0 hingga 4). Setiap mode dirancang untuk karakteristik beban dan tingkat presisi yang berbeda.
+Berikut adalah rincian kelebihan dan kekurangan masing-masing pilihan pada parameter F0.25:
 1. 0: VF Control (Kontrol V/F Standar — Default Pabrik)
 Mode paling dasar yang menjaga rasio perbandingan antara Tegangan (V) dan Frekuensi (Hz) tetap konstan tanpa melakukan kalkulasi arus magnetisasi motor secara kompleks.
 • Kelebihan:
@@ -47,12 +109,9 @@ Mode khusus di mana inverter tidak lagi berfokus mengunci frekuensi/kecepatan pu
 	• Kecepatan putaran tidak terkendali jika beban hilang (Runaway): Jika beban tiba-tiba terlepas atau putus, motor akan langsung melesat naik ke kecepatan batas maksimum (F4.33/F4.34) karena berusaha terus mencari beban untuk mencapai target torsi.
 	• Tidak cocok untuk aplikasi umum: Jangan digunakan untuk pompa, kipas, atau conveyor standar.
 
-Nilai F0.25	Nama Mode Torsi Awal Kemudahan Setting Aplikasi Paling Tepat
-0	VF Control	Rendah–Sedang	Sangat Mudah	Pompa, kipas (blower), beban ringan, atau multi-motor
-1	Advanced VF	Sedang	Mudah	Conveyor ringan, mixer encer, mesin umum
-2	Simple Vector	Tinggi	Sedang (Wajib Auto-Tune)	Mesin beban berat saat start, conveyor penuh, kompresor
-3	Advanced Vector	Sangat Tinggi	Sulit (Sensitif parameter)	Hoist/lifting, extruder, mesin butuh akurasi tinggi
-4	Torque Control	Konstan	Khusus	Mesin gulung (winder), pengatur tension
-
-(Untuk kasus motor 2.2 kW Anda yang sebelumnya kurang kuat berputar pada setting default 0, pilihan terbaik untuk dicoba setelah melakukan auto-tuning F4.16 adalah 2 (Simple Vector Control)).
-Apakah Anda ingin mencoba menyetel mode 2 (Simple Vector Control) untuk mesin Anda, dan butuh panduan urutan langkah pengujiannya agar aman dari overcurrent?
+Nilai F0.25 Nama Mode Torsi Awal Kemudahan Setting Aplikasi Paling Tepat
+(0 : VF Control) Rendah–Sedang Sangat Mudah Pompa, kipas (blower), beban ringan, atau multi-motor
+(1 : Advanced VF) Sedang Mudah Conveyor ringan, mixer encer, mesin umum
+(2 : Simple Vector) Tinggi Sedang (Wajib Auto-Tune)	Mesin beban berat saat start, conveyor penuh, kompresor
+(3 : Advanced Vector)	Sangat Tinggi Sulit (Sensitif parameter) Hoist/lifting, extruder, mesin butuh akurasi tinggi
+(4 : Torque Control) Konstan Khusus mesin gulung (winder), pengatur tension
