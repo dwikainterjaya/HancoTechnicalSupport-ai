@@ -1,4 +1,83 @@
-Untuk menurunkan kapasitas penggunaan inverter Hanco S18 (misalnya dari unit 5.5 kW agar aman menggerakkan motor 4.0 kW), Anda tidak perlu mengubah tipe hardware VFD, melainkan menyesuaikan parameter data motor (Grup A1) dan parameter proteksi (Grup A8 & A9) sesuai nameplate motor 4.0 kW. [1]
+Kontrol melalui Terminal Eksternal
+Gunakan pengaturan ini jika Anda ingin mengontrol jalannya motor (Run/Stop) menggunakan sakelar kabel fisik dan mengatur frekuensi menggunakan sinyal analog (seperti PLC atau potensiometer eksternal).
+•	A0-02 : Set ke 1 (Start/Stop dari terminal)
+•	A0-03 : Set ke 2/ 3/ 4 (Pengaturan Frekuensi dari AI1, AI2, AI3/Potensio eksternal)
+•	A4.00 : Set ke 1 (Forward Run).
+•	A4.01 : Set ke 2 (Reverse Run)
+Note : Sinyal trigger START Momentary dari S1 dan S2
+
+Kontrol melalui Komunikasi RS485 (Modbus RTU)
+Gunakan pengaturan ini jika Anda ingin mengontrol inverter sepenuhnya menggunakan perintah data serial dari PLC, HMI, atau Komputer.
+•	A0-02 : (Pemilihan Sumber Perintah Jalan): Set ke 2 (Communication operation command channel).
+•	A0.03 (Pemilihan Sumber Pengaturan Frekuensi): Set ke 9 (Communication given).
+•	Ad-00 ( Pemilihan Baudrate) : 6005 (frekuensi : 9600)
+•	Ad-01 : Set ke 0 (Non Parity) 
+•	Ad-02 (Alamat Inverter) : Tentukan alamat ID inverter unik Anda (pilihan rentang 1–247, bawaan pabrik adalah 1).
+•	Ad-03 : Set ke 2 (Response Delay mS)
+•	Ad-04 : Set ke 0.0 (Communication TimeOut)
+•	Ad-05 : Set ke 31
+
+Aplikasi S18 dengan Encoder
+Menghubungkan PG Card Eksternal dengan Encoder
+•	A4-01 (Motor control mode) : Set ke 1 (Speed sensor Vector, Close Loop Vector Control yg memanfaatkan pembacaan PG Card secara presisi)
+•	A1-27 (Number of Encoder/ PPR) : Default 1024 (Set sesuai nilai yg tertera pada Encoder)
+•	A1-28 (Encoder type Increment/ Differential) : Default 0 (ABZ/ UVW & Resolver)
+•	A1-36 (Safety Speed Feedback PG Break Detection) : Set ke 0.1 – 0.5 (agar VFD langsung mati Ketika ada feedback tegangan)
+•	A1.37 (Tunning Selection) : Set ke 2 (Penyelarasan antar sudut Encoder) 
+
+wire control mode 1 dan mode 2
+•	A0-2 : Set ke 1
+Mode 1
+•	A4-11 : Set ke 2 (3 Wire Mode 1)
+•	A4-00 : Set ke 1 (Forward Run)
+•	A4-01 : Set ke 2 (Reverse Run)
+Menampilkan RPM pada Display Utama
+•	A7-03 (display Ketika RUN) : Set ke (Hexa)4000 (Nilai bit 14 di ubah ke decimal 2^14 = 16.384, kemudian rubah nilai decimal ke Hexa utk dimasukkan ke parameter A7-03)
+•	A7-04 (display Ketika STOP)
+•	A7-06 (Koefisien Kecepatan) : 3.0000 (misal RPM motor pada nameplate 1500 RPM, maka 1500/50 Hz = 30)
+1. Pengaturan Mode Kontrol & Kartu PG (Encoder)
+Untuk mengaktifkan kontrol vektor berbasis encoder (sensor kecepatan):
+•	AP-03 (Pemasangan Kartu PG): Atur ke 1 (installed) untuk mengaktifkan kartu ekspansi PG/encoder.
+•	A0-01 (Mode Kontrol Motor): Atur ke 1 (Speed Sensor Vector Control / Kontrol Vektor dengan Sensor Kecepatan).
+•	A1-27 (Jumlah Pulsa Encoder / Number of encoder lines): Sesuaikan dengan spesifikasi encoder yang digunakan (Rentang: 1–65535, Default pabrik: 1024).
+•	A1-28 (Tipe Encoder): Atur ke 0 (ABZ incremental encoder).
+•	A1-30 (A/B Phase Incremental Encoder): Atur arah fase AB (0: FWD atau 1: REV).
+•	A1-36 (Waktu Deteksi PG Break / Speed feedback PG break detection time): Atur waktu proteksi jika komunikasi encoder terputus (0.1s–10.0s).
+
+
+
+2. Tuning Parameter Motor (Auto-Tuning)
+Penggunaan mode Vector Control mewajibkan proses identifikasi parameter motor agar respon torsi crane optimal:
+•	A1-37 (Tuning Selection):
+o	Atur ke 1 (Static tuning of asynchronous machine) atau
+o	Atur ke 2 (Complete tuning of asynchronous machine) — sangat direkomendasikan jika motor dapat diputar tanpa beban.
+________________________________________
+Pengaturan Kontrol Rem Mekanis (Brake Control Crane)
+Untuk mengendalikan brake mekanis pada crane/hoist agar tidak terjadi beban merosot saat start/stop:
+•	Output Relay / Digital Output untuk Kontrol Rem:
+o	Pada A5-02 (Relay 1), A5-03 (Relay 2), atau A5-04 (Relay 3), pilih opsi 43 (Brake control) untuk memerintahkan relay membuka/menutup rem mekanis.
+•	Input Terminal S untuk Umpan Balik Rem (Brake Feedback):
+o	Pada terminal input digital A4-00 s/d A4-08 (S1–S8), Anda dapat mengalokasikan fungsi:
+	Opsi 51: Brake release feedback (Umpan balik pelepasan rem).
+	Opsi 52: Brake feedback (Umpan balik rem).
+________________________________________
+Pengaturan DC Braking & Tegangan Rem
+•	A6-11 (Starting Frequency of Stop DC Brake): Frekuensi dimulainya pengereman DC saat berhenti (0.00Hz – Max. Frequency).
+•	A6-12 (Waiting Time of Stop DC Brake): Waktu tunggu pengereman DC (0.0s – 100.0s).
+•	A6-13 (Current of Stop DC Brake): Arus pengereman DC (0% – 100%).
+•	A6-14 (Time of Stop DC Brake): Durasi waktu pengereman DC saat berhenti (0.0s – 100.0s).
+•	A6-15 (Brake Usage Rate): Tingkat penggunaan rem (0% – 100%, Default: 100%).
+•	A7-10 (Action Point of Brake Voltage): Ambang batas tegangan aksi pengereman (100% – 160%, Default: 120%).
+________________________________________
+Penyesuaian Hardware Resistor Pengereman (Braking Resistor)
+Karena aplikasi crane/hoist menghasilkan energi regeneratif yang besar saat menurunkan beban:
+•	Kapasitas 0.75kW – 18.5kW: Sudah dilengkapi dengan built-in brake unit secara standar. Hubungkan braking resistor langsung ke terminal (+) dan PB. Jarak kabel pengereman harus < 5 meter.
+•	Kapasitas 22kW – 37kW: Built-in brake unit bersifat opsional.
+•	Kapasitas > 37kW: Wajib menggunakan unit rem eksternal (external brake unit) yang dihubungkan ke terminal DC Bus (+) dan (-) (perhatikan polaritas, jangan sampai terbalik). Jarak kabel pengereman tidak boleh melebihi 10 meter.
+
+Menurunkan kapasitas penggunaan inverter Hanco S18
+(misal HANCO S18 5.5 kW agar aman menggerakkan motor 4.0 kW)
+Tidak perlu mengubah tipe hardware VFD, melainkan menyesuaikan parameter data motor (Grup A1) dan parameter proteksi (Grup A8 & A9) sesuai nameplate motor 4.0 kW. [1]
 
 1. Parameter Utama Motor (Grup A1)
 Sesuaikan nilai berikut berdasarkan data pada nameplate motor 4.0 kW yang digunakan: [1]
@@ -9,14 +88,14 @@ A1-02	Motor rated voltage	380 V	Sesuaikan dengan tegangan kerja motor (nameplate
 A1-03	Motor rated current	~8.5 A – 9.0 A	Wajib isi sesuai Ampere pada nameplate motor (standar S18 4.0 kW G-type adalah 9 A).
 A1-04	Motor rated frequency	50.00 Hz	Sesuaikan dengan frekuensi pada nameplate motor.
 A1-05	Motor rated speed	~1440 rpm	Sesuaikan dengan RPM aktual pada nameplate motor.
-(Catatan: Untuk hasil kontrol vektor dan torsi yang optimal, disarankan melakukan Motor Tuning melalui parameter A1-37 = 1 untuk Static tuning atau 2 untuk Complete tuning setelah data di atas dimasukkan). [1]
+(Catatan: Untuk hasil kontrol vektor dan torsi yang optimal, disarankan melakukan Motor Tuning melalui parameter A1-37 = 1 untuk Static tuning atau 2 untuk Complete tuning setelah data di atas dimasukkan).
 
 2. Parameter Proteksi Arus & Beban Lebih (Grup A8 & A9)
-Karena kapasitas fisik inverter (5.5 kW / 13 A) lebih besar dari motor (4.0 kW / ~9 A), Anda harus memastikan proteksi membaca batasan arus motor 4.0 kW tersebut: [1]
-• A9-00 (Selection of motor over-load protection): Pastikan bernilai 1 (Allow / aktif) agar proteksi beban lebih motor bekerja. [1]
-• A9-01 (Coefficient of motor over-load protection): Biarkan di 100% (artinya batas overload mengikuti nilai arus nominal motor pada A1-03). Jika ingin proteksi lebih sensitif/ketat, dapat diturunkan ke 90% – 95%. [1]
-• A9-06 (Protection current of over-current stall): Default pabrik adalah 200% dari arus inverter. Untuk mengamankan motor 4.0 kW dari lonjakan arus berlebih, disarankan menurunkannya ke kisaran 130% – 150% (sekitar 11.7 A – 13.5 A terhadap arus motor). [1]
-• A8-36 (Over-limit value of output current): Default 200.0% terhadap motor rated current (A1-03). Anda dapat menurunkannya ke 150.0% sebagai batas arus maksimal instan. [1]
-
+Karena kapasitas fisik inverter (5.5 kW / 13 A) lebih besar dari motor (4.0 kW / ~9 A), Anda harus memastikan proteksi membaca batasan arus motor 4.0 kW tersebut:
+• A9-00 (Selection of motor over-load protection): Pastikan bernilai 1 (Allow / aktif) agar proteksi beban lebih motor bekerja.
+• A9-01 (Coefficient of motor over-load protection): Biarkan di 100% (artinya batas overload mengikuti nilai arus nominal motor pada A1-03). Jika ingin proteksi lebih sensitif/ketat, dapat diturunkan ke 90% – 95%.
+• A9-06 (Protection current of over-current stall): Default pabrik adalah 200% dari arus inverter. Untuk mengamankan motor 4.0 kW dari lonjakan arus berlebih, disarankan menurunkannya ke kisaran 130% – 150% (sekitar 11.7 A – 13.5 A terhadap arus motor).
+• A8-36 (Over-limit value of output current): Default 200.0% terhadap motor rated current (A1-03). Anda dapat menurunkannya ke 150.0% sebagai batas arus maksimal instan.
 3. Pengecekan Tambahan
-• A0-17 & A0-18 (Acceleration & Deceleration time 1): Sesuaikan waktu akselerasi dan deselerasi dengan inersia beban mesin agar tidak memicu fault E-02 (Acceleration over-current) atau E-06 (Deceleration over-voltage). [1]
+• A0-17 & A0-18 (Acceleration & Deceleration time 1): Sesuaikan waktu akselerasi dan deselerasi dengan inersia beban mesin agar tidak memicu fault E-02 (Acceleration over-current) atau E-06 (Deceleration over-voltage). 
+
